@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.55; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, style="filled,rounded", shape=box]; edge [fontname="Helvetica", fontsize=10];
+  client [label="Mijoz\n(POST /orders)", fillcolor="#E7E6E6"];
+  api [label="Order Service\n(PRODUCER)\nbuyurtmani saqlaydi,\nhodisa e'lon qiladi", fillcolor="#C6E0B4"];
+  broker [label="BROKER\n(RabbitMQ / Kafka / asyncio.Queue)\nOrderCreated", fillcolor="#FFE699", shape=cylinder];
+  email [label="Email Service\n(CONSUMER)\ntasdiq xati yuboradi", fillcolor="#F8CBAD"];
+  inv [label="Inventory Service\n(CONSUMER)\nombordan ayiradi", fillcolor="#F8CBAD"];
+  inv_broker [label="BROKER\nStockReserved", fillcolor="#FFE699", shape=cylinder];
+  invoice [label="Invoice Service\n(CONSUMER)\nhisob-faktura chiqaradi", fillcolor="#F8CBAD"];
+  dlq [label="Dead-letter\nnavbati\n(qayta ishlab bo'lmaganlar)", fillcolor="#D9D9D9", shape=cylinder];
+  client -> api [label="1. so'rov"];
+  api -> client [label="2. 202 Accepted\n(darhol)", style=dashed];
+  api -> broker [label="3. publish"];
+  broker -> email [label="4a"];
+  broker -> inv [label="4b"];
+  inv -> inv_broker [label="5. publish"];
+  inv_broker -> invoice [label="6"];
+  email -> dlq [style=dotted, label="xato"];
+  inv -> dlq [style=dotted, label="xato"];
+  invoice -> dlq [style=dotted, label="xato"];
+}
